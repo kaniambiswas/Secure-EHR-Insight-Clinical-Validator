@@ -1,3 +1,4 @@
+import importlib.util
 import os
 from typing import List
 
@@ -20,6 +21,7 @@ middleware = {}
 
 def get_db_engine():
     if "engine" not in middleware:
+        driver = "psycopg" if importlib.util.find_spec("psycopg") else "psycopg2"
         db_user = os.getenv("DB_USER")
         db_pass = os.getenv("DB_PASSWORD")
         db_host = os.getenv("DB_HOST")
@@ -27,11 +29,11 @@ def get_db_engine():
         db_name = os.getenv("DB_NAME")
 
         if db_host:
-            db_url = f"postgresql+psycopg2://{db_user}:{db_pass}@{db_host}:{db_port}/{db_name}"
+            db_url = f"postgresql+{driver}://{db_user}:{db_pass}@{db_host}:{db_port}/{db_name}"
         else:
             db_url = os.getenv(
                 "POSTGRES_URL",
-                "postgresql+psycopg2://postgres:password@localhost:5432/clinical_db",
+                f"postgresql+{driver}://postgres:password@localhost:5432/clinical_db",
             )
 
         middleware["engine"] = create_engine(db_url, pool_pre_ping=True)
